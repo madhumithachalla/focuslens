@@ -171,11 +171,11 @@ fun SocialScreen() {
                     Text("Today ${formatDuration(t)}  ·  Yesterday ${formatDuration(y)}", fontSize = 13.sp)
                     if (pkg == SectionDetector.INSTAGRAM) {
                         Text(
-                            "Reels watched today: ${prefs.reelsToday()}",
+                            "Reels watched today: ${FocusPrefs(LocalContext.current).reelsToday()}",
                             fontSize = 18.sp, fontWeight = FontWeight.Bold
                         )
                         Text(
-                            "Time on Reels today: ${formatDuration(prefs.reelWatchMsToday())}",
+                            "Time on Reels today: ${formatDuration(FocusPrefs(LocalContext.current).reelWatchMsToday())}",
                             fontSize = 14.sp, color = Color.Gray
                         )
                     }
