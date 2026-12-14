@@ -491,7 +491,7 @@ fun FocusScreen(repo: UsageRepository, tick: Int) {
                         Text(
                             if (top.size == 1)
                                 "Over the last 7 days, you're most often on your phone around " +
-                                    "${formatHourLabel(top[0].key)}–${formatHourLabel((top[0].key + 1) % 24)} " +
+                                    "${formatHourLabel(top[0].key)} to ${formatHourLabel((top[0].key + 1) % 24)} " +
                                     "(${formatDurationHMS(top[0].value)} total in that hour across the week)."
                             else
                                 "Over the last 7 days, your two busiest hours are around " +

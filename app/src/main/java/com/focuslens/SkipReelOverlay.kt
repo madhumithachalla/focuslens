@@ -26,14 +26,27 @@ object SkipReelOverlay {
         val row = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
         }
+        val light = isLightNow(context)
+        val fg = if (light) 0xFF2E2A25.toInt() else 0xFFF2F2F2.toInt()
+        val bg = if (light) 0xF2F6F0E6.toInt() else 0xF21A1C22.toInt()
         val skip = Button(context).apply {
             text = "Skip reel"
-            textSize = 14f
+            textSize = 11f
+            minHeight = 0
+            minimumHeight = 0
+            setPadding(18, 4, 18, 4)
+            setTextColor(fg)
+            setBackgroundColor(bg)
             setOnClickListener { onSkip() }
         }
         val ignore = Button(context).apply {
             text = "Ignore"
-            textSize = 12f
+            textSize = 10f
+            minHeight = 0
+            minimumHeight = 0
+            setPadding(14, 4, 14, 4)
+            setTextColor(fg)
+            setBackgroundColor(bg)
             setOnClickListener {
                 ignoredUntil = System.currentTimeMillis() + IGNORE_MINUTES * 60_000L
                 hide(context)

@@ -157,9 +157,10 @@ class FocusPrefs(context: Context) {
     }
 
     /** While this is in the future, Reels is blocked (set when the daily reel limit is used up). */
-    /** Light colours instead of dark. Off by default: the app is dark. */
-    fun themeLight(): Boolean = sp.getBoolean("theme_light", false)
-    fun setThemeLight(on: Boolean) = sp.edit().putBoolean("theme_light", on).apply()
+    /** "dark", "light" or "system" (follows the phone). Dark is the default. */
+    fun themeMode(): String = sp.getString("theme_mode", null)
+        ?: if (sp.getBoolean("theme_light", false)) "light" else "dark"
+    fun setThemeMode(mode: String) = sp.edit().putString("theme_mode", mode).apply()
 
     fun reelLockUntil(): Long = sp.getLong("reel_lock_until", 0L)
     fun setReelLockUntil(until: Long) = sp.edit().putLong("reel_lock_until", until).apply()
@@ -455,4 +456,12 @@ class FocusPrefs(context: Context) {
     fun setYoutubeAcademicOnly(on: Boolean) {
         sp.edit().putBoolean("yt_academic_only", on).apply()
     }
+}
+
+/** True when the app should show its light colours right now. "System" follows the phone's setting. */
+fun isLightNow(c: android.content.Context): Boolean = when (FocusPrefs(c).themeMode()) {
+    "light" -> true
+    "system" -> (c.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) !=
+        android.content.res.Configuration.UI_MODE_NIGHT_YES
+    else -> false
 }

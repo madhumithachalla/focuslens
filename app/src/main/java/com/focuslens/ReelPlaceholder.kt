@@ -46,17 +46,21 @@ object ReelPlaceholder {
             })
         }
 
+    /** Text and background colours follow the app theme (Dark, Light or System). */
+    private fun ink(c: Context): Int = if (isLightNow(c)) 0xFF2E2A25.toInt() else 0xFFF2F2F2.toInt()
+    private fun paper(c: Context): Int = if (isLightNow(c)) 0xF2F6F0E6.toInt() else 0xF21A1C22.toInt()
+
     private fun card(c: Context, text: String, padding: Int, onBack: (() -> Unit)?): LinearLayout =
         LinearLayout(c).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setBackgroundColor(0xF2F6F0E6.toInt())   // warm cream, almost solid
+            setBackgroundColor(paper(c))
             setPadding(padding, padding, padding, padding)
             addView(TextView(c).apply {
                 this.text = text
                 textSize = if (padding >= 48) 18f else if (padding > 16) 14f else 12f
                 gravity = Gravity.CENTER
-                setTextColor(0xFF2E2A25.toInt())
+                setTextColor(ink(c))
             })
             onBack?.let { back ->
                 addView(Button(c).apply {
@@ -116,10 +120,11 @@ object ReelPlaceholder {
         }
         val chip = TextView(c).apply {
             this.text = text
-            textSize = 12f
-            setTextColor(0xFF2E2A25.toInt())
-            setBackgroundColor(0xF2F6F0E6.toInt())
-            setPadding(20, 8, 20, 8)
+            textSize = 16f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setTextColor(ink(c))
+            setBackgroundColor(paper(c))
+            setPadding(28, 12, 28, 12)
         }
         val lp = params(WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT).apply {
             gravity = Gravity.TOP or Gravity.END

@@ -48,7 +48,7 @@ private data class JournalTemplate(val emoji: String, val title: String, val sca
 private val TEMPLATES = listOf(
     JournalTemplate("🙏", "Gratitude list", "Three things I'm grateful for today:\n1. \n2. \n3. \n"),
     JournalTemplate("✅", "Daily reflection", "What went well today:\n\nWhat didn't go as planned:\n\nOne thing to try tomorrow:\n"),
-    JournalTemplate("🧩", "Thought record (CBT)", "Situation:\n\nWhat I thought in the moment:\n\nHow strongly I felt it (1–10):\n\nEvidence for the thought:\n\nEvidence against it:\n\nA more balanced way to see it:\n"),
+    JournalTemplate("🧩", "Thought record (CBT)", "Situation:\n\nWhat I thought in the moment:\n\nHow strongly I felt it (1 to 10):\n\nEvidence for the thought:\n\nEvidence against it:\n\nA more balanced way to see it:\n"),
     JournalTemplate("🌊", "Brain dump (ADHD)", "Everything in my head, no order, no judging:\n\n\nPick ONE thing from above to do next:\n"),
     JournalTemplate("🏛️", "Stoic evening review", "What did I do well today?\n\nWhere did I fall short of who I want to be?\n\nWhat was in my control, and what wasn't?\n\nWhat will I do differently tomorrow?\n"),
     JournalTemplate("🌓", "Shadow work", "Something that really irritated me lately:\n\nWhat might it be touching in me?\n\nA quality I judge in others that I recognise in myself:\n\nHow could I treat that part of me with kindness?\n"),

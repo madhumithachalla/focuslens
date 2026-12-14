@@ -10,11 +10,11 @@ data class WeeklyReflection(
 )
 
 private val MISS_SUGGESTIONS = mapOf(
-    MissReason.TIRED to "Tired came up most this week — try scheduling your hardest task earlier in the day, before you're worn down.",
-    MissReason.DISTRACTED to "Distraction was the top reason this week — consider raising Focus limits on the apps pulling you away.",
-    MissReason.TOO_BIG to "Tasks feeling too big came up most — try splitting your next few into smaller first steps.",
-    MissReason.FORGOT to "Forgetting was the top reason this week — turn on task reminders in Settings if they're not already on.",
-    MissReason.OTHER to "Something else got in the way most this week — worth a look at what's actually competing for your time."
+    MissReason.TIRED to "Tired came up most this week, try scheduling your hardest task earlier in the day, before you're worn down.",
+    MissReason.DISTRACTED to "Distraction was the top reason this week, consider raising Focus limits on the apps pulling you away.",
+    MissReason.TOO_BIG to "Tasks feeling too big came up most, try splitting your next few into smaller first steps.",
+    MissReason.FORGOT to "Forgetting was the top reason this week, turn on task reminders in Settings if they're not already on.",
+    MissReason.OTHER to "Something else got in the way most this week, worth a look at what's actually competing for your time."
 )
 
 class TaskRepository(private val taskDao: TaskDao, private val checkInDao: CheckInDao) {
