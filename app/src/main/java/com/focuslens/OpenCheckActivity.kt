@@ -168,6 +168,8 @@ private fun QuestionsStep(onDone: () -> Unit, onNotNow: () -> Unit) {
     var index by remember { mutableIntStateOf(0) }
     var wrong by remember { mutableStateOf(false) }
     val q = questions[index]
+    Text(InterceptBank.liveStatus(context), fontSize = 11.sp, color = Color.Gray)
+    Spacer(Modifier.height(8.dp))
     Text("Question ${index + 1} of ${questions.size} · ${q.category}", fontSize = 13.sp, color = Color.Gray)
     Spacer(Modifier.height(16.dp))
     Text(q.text, fontSize = 20.sp, fontWeight = FontWeight.Bold)

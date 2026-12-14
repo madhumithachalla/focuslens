@@ -133,6 +133,16 @@ object InterceptBank {
         }.start()
     }
 
+    /** Shown on the quiz so you can see whether live questions have loaded, and when. */
+    fun liveStatus(context: Context): String {
+        val sp = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val count = cached(context).size
+        if (count == 0) return "No live questions yet. They load from the trivia site when you have internet."
+        val at = java.text.SimpleDateFormat("d MMM, HH:mm", java.util.Locale.getDefault())
+            .format(java.util.Date(sp.getLong(CACHED_AT, 0L)))
+        return "$count live questions, updated $at"
+    }
+
     private fun cached(context: Context): List<InterceptQuestion> = try {
         val raw = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(CACHE, null)
         val arr = JSONArray(raw ?: "[]")
