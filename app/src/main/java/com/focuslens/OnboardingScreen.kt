@@ -30,9 +30,9 @@ data class AgeOption(val bracket: AgeBracket, val label: String)
 
 val AGE_OPTIONS = listOf(
     AgeOption(AgeBracket.UNDER_18, "Under 18"),
-    AgeOption(AgeBracket.AGE_18_24, "18–24"),
-    AgeOption(AgeBracket.AGE_25_34, "25–34"),
-    AgeOption(AgeBracket.AGE_35_44, "35–44"),
+    AgeOption(AgeBracket.AGE_18_24, "18 to 24"),
+    AgeOption(AgeBracket.AGE_25_34, "25 to 34"),
+    AgeOption(AgeBracket.AGE_35_44, "35 to 44"),
     AgeOption(AgeBracket.AGE_45_PLUS, "45+"),
     AgeOption(AgeBracket.PREFER_NOT_TO_SAY, "Prefer not to say")
 )

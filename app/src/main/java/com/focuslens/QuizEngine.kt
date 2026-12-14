@@ -271,7 +271,7 @@ private val BANK: Map<String, Map<Int, List<BankItem>>> = mapOf(
         ),
         "wellbeing" to mapOf(
             1 to listOf(
-                BankItem("How many hours of sleep do most adults need each night?", "About 7–9", listOf("About 3–4", "About 11–12", "Only 5"), "Most adults do best with roughly 7–9 hours."),
+                BankItem("How many hours of sleep do most adults need each night?", "About 7 to 9", listOf("About 3 to 4", "About 11 to 12", "Only 5"), "Most adults do best with roughly 7 to 9 hours."),
                 BankItem("Which helps your eyes after long screen use?", "Looking at something far away", listOf("Staring closer at the screen", "Turning brightness to the max", "Rubbing them hard"), "The 20-20-20 habit rests focusing muscles."),
                 BankItem("What is a good first step when you feel overwhelmed?", "Take a few slow breaths", listOf("Check more notifications", "Skip a meal", "Stay up late"), "Slow breathing can settle the body."),
             ),

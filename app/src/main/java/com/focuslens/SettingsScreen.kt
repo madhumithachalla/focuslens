@@ -363,16 +363,25 @@ fun SettingsScreen() {
                     })
                 }
             }
-            // Light or dark colours for the whole app. Dark is the default.
-            var lightOn by remember { mutableStateOf(FocusPrefs(context).themeLight()) }
+            // Colour theme for the whole app: Dark, Light or System (follows the phone).
+            var themeMode by remember { mutableStateOf(FocusPrefs(context).themeMode()) }
             Card(modifier = Modifier.fillMaxWidth()) {
-                Row(Modifier.padding(16.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Light colours", fontSize = 16.sp, modifier = Modifier.weight(1f))
-                    Switch(checked = lightOn, onCheckedChange = {
-                        lightOn = it
-                        FocusPrefs(context).setThemeLight(it)
-                        (context as? android.app.Activity)?.recreate()
-                    })
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("Theme", fontSize = 16.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf("dark" to "Dark", "light" to "Light", "system" to "System").forEach { (key, label) ->
+                            val selected = themeMode == key
+                            if (selected) {
+                                Button(onClick = {}) { Text(label, fontSize = 13.sp) }
+                            } else {
+                                OutlinedButton(onClick = {
+                                    themeMode = key
+                                    FocusPrefs(context).setThemeMode(key)
+                                    (context as? android.app.Activity)?.recreate()
+                                }) { Text(label, fontSize = 13.sp) }
+                            }
+                        }
+                    }
                 }
             }
             Spacer(Modifier.height(12.dp))

@@ -80,7 +80,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme(
                 typography = AppTypography,
-                colorScheme = if (FocusPrefs(applicationContext).themeLight()) lightColorScheme(
+                colorScheme = if (isLightNow(applicationContext)) lightColorScheme(
                     primary = Color(0xFF1F3A34),
                     onPrimary = Color(0xFFFFFFFF),
                     background = Color(0xFFF7F5F0),
@@ -360,7 +360,7 @@ fun PermissionScreen() {
         Spacer(Modifier.height(6.dp))
         Text(
             "Settings > Apps > FocusLens > menu (three dots, top right) > \"Allow restricted settings\" " +
-                "— then come back here and open Usage access settings again.",
+                "then come back here and open Usage access settings again.",
             fontSize = 13.sp,
             color = Color.Gray
         )
