@@ -258,9 +258,9 @@ fun FocusScreen(repo: UsageRepository, tick: Int) {
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text("Cover reels in the Instagram feed", fontWeight = FontWeight.Medium, fontSize = 16.sp)
+                        Text("Skip reel button", fontWeight = FontWeight.Medium, fontSize = 16.sp)
                         Text(
-                            "A small \"Reel hidden\" cover over each reel in your feed. The rest of the feed still works. Needs \"Display over other apps\".",
+                            "A Skip reel button over Instagram Reels. Tap it to move to the next reel. Needs \"Display over other apps\".",
                             fontSize = 12.sp, color = Color.Gray
                         )
                     }

@@ -207,7 +207,10 @@ class FocusAccessibilityService : AccessibilityService() {
                 if (switchOn) ReelPlaceholder.showFull(this, onBack = back) else ReelPlaceholder.clearFull(this)
                 ReelPlaceholder.showCounter(this, "Reels: $used watched · ${Clock.minutesHuman(mins)} · no limit")
             }
+            // The Skip reel button, when it is turned on in Focus: moves to the next reel, like a swipe.
+            if (prefs.skipReelEnabled()) SkipReelOverlay.show(this) { skipReel() } else SkipReelOverlay.hide(this)
         } else {
+            SkipReelOverlay.hide(this)
             ReelPlaceholder.clearCounter(this)
             if (switchOn && section == feature) ReelPlaceholder.showFull(this, onBack = back)
             else ReelPlaceholder.clearFull(this)
