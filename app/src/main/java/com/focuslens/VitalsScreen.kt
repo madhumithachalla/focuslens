@@ -47,8 +47,9 @@ fun VitalsScreen() {
             refreshing = true
             error = null
             try {
-                snapshot = HealthVitals.readSnapshot(context)
-                state = VitalsState.READY
+                val types = HealthVitals.grantedTypes(context)
+                snapshot = HealthVitals.readSnapshot(context, types)
+                state = if (types.isEmpty()) VitalsState.DENIED else VitalsState.READY
             } catch (e: Exception) {
                 error = "Couldn't read from Health Connect: ${e.message}"
             }
@@ -58,8 +59,9 @@ fun VitalsScreen() {
 
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = HealthConnectBridge.requestPermissionContract()
-    ) { granted ->
-        if (granted.containsAll(HealthVitals.PERMISSIONS)) {
+    ) { result ->
+        // Any one type allowed is enough to read; the rest are shown as not allowed.
+        if (HealthVitals.typesIn(result).isNotEmpty()) {
             load()
         } else {
             state = VitalsState.DENIED
@@ -118,8 +120,8 @@ fun VitalsScreen() {
             VitalsState.NEEDS_PERMISSION, VitalsState.DENIED -> {
                 if (state == VitalsState.DENIED) {
                     Text(
-                        "Permission wasn't granted for all three data types (heart rate, HRV, sleep), so nothing was read. " +
-                            "You can try again, or manage access in Health Connect settings.",
+                        "No data type was allowed, so nothing was read. Allow at least one of heart rate, " +
+                            "HRV or sleep, or manage access in Health Connect settings.",
                         fontSize = 14.sp, color = Color(0xFF9A3B2E)
                     )
                 } else {
@@ -138,13 +140,26 @@ fun VitalsScreen() {
                 val snap = snapshot
                 if (snap == null) {
                     Text(if (refreshing) "Reading your data..." else "No data loaded yet.", color = Color.Gray)
-                } else if (snap.isEmpty) {
-                    NoDataCard()
                 } else {
-                    HeartRateCard(snap)
-                    HrvStressCard(snap)
-                    SleepCard(snap)
-                    NapsCard(snap)
+                    val missing = HealthVitals.VitalType.values().filter { it !in snap.granted }
+                    if (missing.isNotEmpty()) {
+                        Text(
+                            "Not allowed yet: ${missing.joinToString { it.label }}. The rest still shows. " +
+                                "Tap below to allow it.",
+                            fontSize = 13.sp, color = Color.Gray
+                        )
+                        OutlinedButton(onClick = { permissionLauncher.launch(HealthVitals.PERMISSIONS) }) {
+                            Text("Allow missing data")
+                        }
+                    }
+                    if (snap.isEmpty) {
+                        NoDataCard()
+                    } else {
+                        if (HealthVitals.VitalType.HEART_RATE in snap.granted) HeartRateCard(snap)
+                        if (HealthVitals.VitalType.HRV in snap.granted) HrvStressCard(snap)
+                        if (HealthVitals.VitalType.SLEEP in snap.granted) SleepCard(snap)
+                        if (HealthVitals.VitalType.SLEEP in snap.granted) NapsCard(snap)
+                    }
                 }
                 error?.let { Text(it, fontSize = 12.sp, color = Color(0xFF9A3B2E)) }
                 OutlinedButton(onClick = { load() }, enabled = !refreshing) {
