@@ -346,6 +346,30 @@ class UsageRepository(private val context: Context) {
         }.filterValues { it.isNotEmpty() }
     }
 
+    /**
+     * Hour-of-day totals for today and the [days] days before it, computed live from Android's
+     * own usage log. Uses exact foreground durations, so the midnight to 5am hours count the same
+     * as the rest of the day. Not read from saved daily snapshots, which can be out of date.
+     */
+    fun hourlyTotalsLive(days: Int): Map<Int, Long> {
+        val totals = HashMap<Int, Long>()
+        val now = System.currentTimeMillis()
+        for (back in 0..days) {
+            val cal = Calendar.getInstance()
+            cal.timeInMillis = now
+            cal.add(Calendar.DAY_OF_MONTH, -back)
+            cal.set(Calendar.HOUR_OF_DAY, 0); cal.set(Calendar.MINUTE, 0); cal.set(Calendar.SECOND, 0); cal.set(Calendar.MILLISECOND, 0)
+            val dayStart = cal.timeInMillis
+            cal.add(Calendar.DAY_OF_MONTH, 1)
+            val dayEnd = if (back == 0) now else cal.timeInMillis
+            if (dayEnd <= dayStart) continue
+            for ((hour, byPkg) in hourlyBreakdown(dayStart, dayEnd)) {
+                totals[hour] = (totals[hour] ?: 0L) + byPkg.values.sum()
+            }
+        }
+        return totals
+    }
+
     private fun isUserApp(pkg: String): Boolean =
         pm.getLaunchIntentForPackage(pkg) != null
 

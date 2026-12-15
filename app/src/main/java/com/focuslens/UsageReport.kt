@@ -80,7 +80,7 @@ private suspend fun loadWeeklyStats(
     val thisWeekRows = history.tryExact(thisWeekStart, now) ?: repo.loadCustom(thisWeekStart, now)
     val lastWeekRows = history.tryExact(lastWeekStart, thisWeekStart) ?: repo.loadCustom(lastWeekStart, thisWeekStart)
     val top = thisWeekRows.maxByOrNull { it.millis }
-    val busiest = history.hourlyTotalsRecent(7).entries.maxByOrNull { it.value }
+    val busiest = repo.hourlyTotalsLive(7).entries.maxByOrNull { it.value }
     val reflection = taskRepo.weeklyReflection()
 
     return WeeklyStats(

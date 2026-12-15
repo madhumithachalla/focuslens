@@ -80,7 +80,7 @@ fun FocusScreen(repo: UsageRepository, tick: Int) {
                 .map { AppUsage(it, repo.labelFor(it), 0L, 0) }
             used + extra
         }
-        peakHours = withContext(Dispatchers.IO) { history.hourlyTotalsRecent(7) }
+        peakHours = withContext(Dispatchers.IO) { repo.hourlyTotalsLive(7) }
     }
 
     // Reading rev here makes the list refresh after every change below.
@@ -533,6 +533,13 @@ fun FocusScreen(repo: UsageRepository, tick: Int) {
                                     "${formatHourLabel(top[0].key)} and ${formatHourLabel(top[1].key)} " +
                                     "(${formatDurationHMS(top[0].value)} and ${formatDurationHMS(top[1].value)} " +
                                     "total across the week, in those hours).",
+                            fontSize = 12.sp,
+                            color = Color.Gray
+                        )
+                        val lateMs = (0..4).sumOf { peakHours[it] ?: 0L }
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            "Midnight to 5am, last 7 days: ${formatDurationHMS(lateMs)} in total.",
                             fontSize = 12.sp,
                             color = Color.Gray
                         )

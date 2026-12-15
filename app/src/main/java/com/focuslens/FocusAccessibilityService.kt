@@ -212,14 +212,18 @@ class FocusAccessibilityService : AccessibilityService() {
         } else {
             // Reels inside the feed: show the same counter and Skip reel button while you scroll.
             val inFeedReel = pkg == SectionDetector.INSTAGRAM && SectionDetector.lastEmbeddedReelRects.isNotEmpty()
-            if (inFeedReel) {
+            // The reel counter stays up on every Instagram screen, so you can see it while scrolling.
+            if (pkg == SectionDetector.INSTAGRAM) {
                 val used = prefs.reelsToday()
                 val mins = prefs.reelWatchMsToday() / 60_000L
-                ReelPlaceholder.showCounter(this, "Reels: $used watched today · ${Clock.minutesHuman(mins)}")
-                if (prefs.skipReelEnabled() && !SectionDetector.lastTyping) SkipReelOverlay.show(this) { skipReel() } else SkipReelOverlay.hide(this)
+                ReelPlaceholder.showCounter(this, "Reels today: $used · ${Clock.minutesHuman(mins)}")
+            } else {
+                ReelPlaceholder.clearCounter(this)
+            }
+            if (inFeedReel && prefs.skipReelEnabled() && !SectionDetector.lastTyping) {
+                SkipReelOverlay.show(this) { skipReel() }
             } else {
                 SkipReelOverlay.hide(this)
-                ReelPlaceholder.clearCounter(this)
             }
             if (switchOn && section == feature) ReelPlaceholder.showFull(this, onBack = back)
             else ReelPlaceholder.clearFull(this)
