@@ -21,11 +21,15 @@ import java.time.temporal.ChronoUnit
  * stages, so every result can legitimately be empty.
  */
 object HealthVitals {
-    val PERMISSIONS = setOf(
-        HealthPermission.getReadPermission(HeartRateRecord::class),
-        HealthPermission.getReadPermission(HeartRateVariabilityRmssdRecord::class),
-        HealthPermission.getReadPermission(SleepSessionRecord::class)
-    )
+    /** The three data types. Each one can be allowed or left off on its own. */
+    enum class VitalType(val label: String, val permission: String) {
+        HEART_RATE("heart rate", HealthPermission.getReadPermission(HeartRateRecord::class)),
+        HRV("HRV", HealthPermission.getReadPermission(HeartRateVariabilityRmssdRecord::class)),
+        SLEEP("sleep", HealthPermission.getReadPermission(SleepSessionRecord::class))
+    }
+
+    /** Asks for all three; the user can still allow only some of them in the Health Connect dialog. */
+    val PERMISSIONS: Set<String> = VitalType.values().map { it.permission }.toSet()
 
     fun isAvailable(context: Context): Boolean =
         HealthConnectClient.getSdkStatus(context) == HealthConnectClient.SDK_AVAILABLE
@@ -33,10 +37,17 @@ object HealthVitals {
     fun needsInstall(context: Context): Boolean =
         HealthConnectClient.getSdkStatus(context) == HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED
 
-    suspend fun hasPermission(context: Context): Boolean {
+    /** Which of the three types are allowed, from a set of granted permission strings. */
+    fun typesIn(granted: Set<String>): Set<VitalType> =
+        VitalType.values().filter { it.permission in granted }.toSet()
+
+    suspend fun grantedTypes(context: Context): Set<VitalType> {
         val client = HealthConnectClient.getOrCreate(context)
-        return client.permissionController.getGrantedPermissions().containsAll(PERMISSIONS)
+        return typesIn(client.permissionController.getGrantedPermissions())
     }
+
+    /** True when at least one type is allowed. Anything allowed can still be read. */
+    suspend fun hasPermission(context: Context): Boolean = grantedTypes(context).isNotEmpty()
 
     // ---- Data holders ----
 
@@ -95,7 +106,8 @@ object HealthVitals {
         val hrSummary: HrSummary?,
         val hrv: HrvSummary,
         val stress: StressEstimate,
-        val sleepSessions: List<SleepNight>
+        val sleepSessions: List<SleepNight>,
+        val granted: Set<VitalType>
     ) {
         val isEmpty: Boolean
             get() = hrSamples.isEmpty() && hrv.latest == null && sleepSessions.isEmpty()
@@ -103,17 +115,22 @@ object HealthVitals {
 
     // ---- Reading ----
 
-    /** Reads everything in one go. Call from a coroutine; it does its own paging. */
-    suspend fun readSnapshot(context: Context): Snapshot {
-        val hr = readHeartRate24h(context)
-        val hrvPoints = readHrv(context, 14)
-        val sleep = readSleep(context, 14)
+    /**
+     * Reads only the types the user allowed. Anything not allowed is skipped, so the rest still
+     * shows. Health Connect already holds records from every source app and the phone, so this
+     * picks up whatever those sources wrote.
+     */
+    suspend fun readSnapshot(context: Context, types: Set<VitalType>): Snapshot {
+        val hr = if (VitalType.HEART_RATE in types) readHeartRate24h(context) else emptyList()
+        val hrvPoints = if (VitalType.HRV in types) readHrv(context, 14) else emptyList()
+        val sleep = if (VitalType.SLEEP in types) readSleep(context, 14) else emptyList()
         return Snapshot(
             hrSamples = hr,
             hrSummary = summarizeHeartRate(hr),
             hrv = summarizeHrv(hrvPoints),
             stress = estimateStress(hrvPoints),
-            sleepSessions = sleep
+            sleepSessions = sleep,
+            granted = types
         )
     }
 
