@@ -83,6 +83,16 @@ jobs:
       - name: Rename APK
         run: cp app/build/outputs/apk/debug/app-debug.apk focuslens-debug.apk
 
+      # Test builds from a branch are kept as a downloadable workflow artifact (14 days), so the
+      # owner can install a branch on a phone before it reaches main. Main builds publish to docs/ below.
+      - name: Keep branch APK as a workflow artifact
+        if: github.ref != 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: focuslens-debug-${{ github.ref_name }}
+          path: focuslens-debug.apk
+          retention-days: 14
+
       # GitHub Releases require the visitor to be authenticated to this repo — this repo is
       # private, so the public /releases/.../download/ links 404 for anyone but a logged-in
       # collaborator (that's what was actually happening, not a tag-name collision). Pages

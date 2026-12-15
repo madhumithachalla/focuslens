@@ -159,3 +159,5 @@ Builds #148 to #152 passed compilation. Compiling is not the same as working on 
 | Scroll nudges and breaks decided by an on-device model (logistic regression) that learns from your answers to nudges; no data leaves the phone | Built | Starts from prior weights. Needs about 15 answered nudges before it refits to you. Replaces the fixed timer when on. Not checked on a phone |
 | Interception questions: no question repeats until every question has been shown once; live pool is up to 50 | Built | Not checked on a phone |
 | Exact-alarm permission declared so the "Alarms and reminders" switch works | Built | Not checked on a phone |
+| Smart scroll model switch in Focus: on or off, shows how many nudges it has learned from | Built | Off uses the timers. Not checked on a phone |
+| Branch test builds: APK kept as a workflow artifact for 14 days, so a branch can be installed before it reaches main | Built | Installing needs the old app removed first when the signing key differs |

@@ -411,6 +411,41 @@ fun FocusScreen(repo: UsageRepository, tick: Int) {
         }
 
         item {
+            val ctx = androidx.compose.ui.platform.LocalContext.current
+            val modelOn = remember(rev) { DoomScrollModel.enabled(ctx) }
+            val answered = remember(rev) { DoomScrollModel.answeredCount(ctx) }
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Smart scroll model", fontWeight = FontWeight.Medium, fontSize = 16.sp)
+                            Text(
+                                "On: a model on this phone picks when to nudge or take a break, and learns " +
+                                    "from whether you leave after a nudge. Off: the timers below decide. " +
+                                    "Nothing leaves the phone.",
+                                fontSize = 11.sp,
+                                color = Color.Gray
+                            )
+                            Text(
+                                "Learned from $answered answered nudges",
+                                fontSize = 11.sp,
+                                color = Color.Gray
+                            )
+                        }
+                        Switch(checked = modelOn, onCheckedChange = {
+                            DoomScrollModel.setEnabled(ctx, it)
+                            rev++
+                        })
+                    }
+                }
+            }
+        }
+
+        item {
             val doomScrollOn = remember(rev) { prefs.doomScrollReminderEnabled() }
             val doomScrollThreshold = remember(rev) { prefs.doomScrollThreshold() }
             Card(modifier = Modifier.fillMaxWidth()) {
