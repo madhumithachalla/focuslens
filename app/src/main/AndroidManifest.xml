@@ -20,6 +20,10 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
+    <!-- Exact timing for task and medication reminders. Without this line, Android lists the app under
+         "Alarms and reminders" with the switch greyed out. The reminder code still works without it. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+
     <!-- Alarms: vibration when one rings, and re-arming every alarm after the phone reboots
          (AlarmManager entries don't survive a restart on their own). setAlarmClock itself
          needs no special permission on any API level. -->

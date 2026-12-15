@@ -156,3 +156,6 @@ Builds #148 to #152 passed compilation. Compiling is not the same as working on 
 | Palette near-black, lilac-indigo accent, light view | Decided | Owner's suggestion. Design only; the app theme is not changed yet |
 | Typing in Instagram chats no longer locks: a focused text box stops shared reels in a chat from counting as Reels | Built | Not checked on a phone |
 | Watch and vitals: reads whichever of heart rate, HRV and sleep is allowed; shows which are still off | Built | Works with any mix of the three types allowed. Not checked on a phone |
+| Scroll nudges and breaks decided by an on-device model (logistic regression) that learns from your answers to nudges; no data leaves the phone | Built | Starts from prior weights. Needs about 15 answered nudges before it refits to you. Replaces the fixed timer when on. Not checked on a phone |
+| Interception questions: no question repeats until every question has been shown once; live pool is up to 50 | Built | Not checked on a phone |
+| Exact-alarm permission declared so the "Alarms and reminders" switch works | Built | Not checked on a phone |

@@ -473,6 +473,8 @@ class FocusAccessibilityService : AccessibilityService() {
             return
         }
         if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
+        // Labels the last nudge: leaving the app soon after it was right, staying was not.
+        DoomScrollModel.windowChanged(this, event.packageName?.toString(), System.currentTimeMillis())
         val pkg = event.packageName?.toString() ?: return
         // A fresh open is a change into the app from somewhere else. Leaving Instagram clears the
         // "Open" approval, so the open check comes back the next time it is opened.
@@ -567,6 +569,39 @@ class FocusAccessibilityService : AccessibilityService() {
         lastScrollAt = now
 
         val runMinutes = (now - streakStart) / 60_000L
+        if (DoomScrollModel.enabled(this)) {
+            // On-device model decides when a nudge or a break is due. See DoomScrollModel.
+            val x = DoomScrollModel.features(
+                streakMin = runMinutes,
+                reels = prefs.reelsToday(),
+                minutesToday = usedMinToday(pkg).toLong(),
+                lateNight = DoomScrollModel.isLateNight(now),
+                breaksToday = prefs.breaksToday(pkg)
+            )
+            val risk = DoomScrollModel.risk(this, x)
+            if (risk >= DoomScrollModel.BREAK_AT && runMinutes >= DoomScrollModel.MIN_RUN_MIN) {
+                startBreakFor(pkg, now)
+                streakStart = now
+                lastReminderAt = now
+                return
+            }
+            val sinceNudgeMinutes = (now - lastReminderAt) / 60_000L
+            if (risk >= DoomScrollModel.NUDGE_AT && sinceNudgeMinutes >= 3 && now - lastLaunch > 3_000L) {
+                lastReminderAt = now
+                lastLaunch = now
+                DoomScrollModel.nudgeShown(this, x, pkg, now)
+                prefs.bump(pkg, "scroll_reminders")
+                val appName = SectionDetector.displayName[pkg] ?: pkg
+                startActivity(
+                    Intent(this, ScrollReminderActivity::class.java).apply {
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+                        putExtra("label", appName)
+                        putExtra("scrollMinutes", runMinutes.toInt())
+                    }
+                )
+            }
+            return
+        }
         val breakAfter = prefs.scrollBreakAfterMinutes()
         if (breakAfter > 0 && prefs.breakMinutes() > 0 && runMinutes >= breakAfter) {
             startBreakFor(pkg, now)
