@@ -13,7 +13,7 @@
 ## 3. Check each item (match the # in LOGBOOK.md)
 | # | Do this | You should see |
 |---|---|---|
-| 4 | Open Instagram, go to the feed, scroll | A chip at the top right: "Reels today: N · time" |
+| 4 | Open Instagram, go to the feed, scroll | A chip at the top right: "Reels today: N · time". If it is missing, Display over other apps must be on |
 | 7 | Open a chat that has a shared reel, tap into the message box, type | No lock while typing |
 | 8 | Turn on Skip reel button in Focus. Open Reels or a feed reel | A purple "Skip reel" button near the bottom right |
 | 9 | Open Instagram (the breathing check) | A figure with arms rising on "Breathe in", falling on "Breathe out" |

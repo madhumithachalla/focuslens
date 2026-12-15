@@ -473,6 +473,7 @@ class FocusAccessibilityService : AccessibilityService() {
                     android.util.Log.e(TAG, "Scroll check failed for $scrolled", e)
                 }
             }
+            scrolled?.let { refreshReelCounter(it) }
             trackScroll(scrolled)
             return
         }
@@ -525,6 +526,8 @@ class FocusAccessibilityService : AccessibilityService() {
             lastScrollAt = 0L
         }
         current = pkg
+        // Draw the reel counter before any early return below (open check, blocks), so it always shows on Instagram.
+        refreshReelCounter(pkg)
         // Every fresh open of Instagram gets the open check first: Open, or Not now (counted).
         if (freshOpen && pkg == SectionDetector.INSTAGRAM && !prefs.openApproved() && !OpenCheckActivity.showing) {
             startActivity(Intent(this, OpenCheckActivity::class.java).apply {
@@ -539,6 +542,18 @@ class FocusAccessibilityService : AccessibilityService() {
             android.util.Log.e(TAG, "Rule check failed for $pkg", e)
         }
     }
+
+    /** Shows "Reels today: N · time" on every Instagram screen, and hides it elsewhere. */
+    private fun refreshReelCounter(pkg: String) {
+        if (pkg != SectionDetector.INSTAGRAM) {
+            ReelPlaceholder.clearCounter(this)
+            return
+        }
+        val used = prefs.reelsToday()
+        val mins = prefs.reelWatchMsToday() / 60_000L
+        ReelPlaceholder.showCounter(this, "Reels today: $used · ${Clock.minutesHuman(mins)}")
+    }
+
 
     /** A nudge, not a block, see ScrollReminderActivity. Only tracked social apps (the ones
      *  actually built for an endless scroll) count; a long list in a shopping or news app
