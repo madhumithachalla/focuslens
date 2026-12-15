@@ -10,7 +10,7 @@ Status key: **Built** = in code and compiles in CI. **Device-tested** = you have
 |---|---|---|
 | App, feature and Reels blocking, reasons, counts, quiz unlock | Built | Device-tested in earlier versions |
 | Reels blocking for Facebook, YouTube Shorts, TikTok, Snapchat | Built | Only Instagram confirmed. Snapchat and TikTok need device samples |
-| Skip reel button with Ignore (10 minutes) | Built | Back on Instagram Reels when turned on in Focus (Skip reel button). Not checked on a phone |
+| Skip reel button with Ignore (10 minutes) | Built | Back on Instagram Reels when turned on in Focus (Skip reel button). Larger purple button now, hidden while typing. Not checked on a phone |
 | Reels restricted: full card on the Reels screen (Back, no kick-out); reel covers in the feed | Built | Not device-tested. Instagram only for covers |
 | Reels "even better" | Not built | Owner to define what should change |
 | Phone lockdown (daily and peak-hour limits, allowed apps) | Built | Not device-tested. Settings, dialler and FocusLens always stay open |
@@ -27,7 +27,7 @@ Status key: **Built** = in code and compiles in CI. **Device-tested** = you have
 |---|---|---|
 | Usage totals match Digital Wellbeing (last 7 days) | Built | FocusLens works the totals out itself from Android's event log: one app in front at a time, screen off or lock ends it, and the Today, Week, hourly and limit numbers all use the same rule. Not checked against your phone |
 | Track my usage on this phone: yes = snapshots every 6 hours, no = Digital Wellbeing numbers | Built | Consent on first launch and in Settings. Not checked on a phone yet |
-| Instagram open interception: each open shows breathing or a maths question, alternating; Not now counted | Built | Not checked on a phone yet |
+| Instagram open interception: each open shows breathing or a maths question, alternating; Not now counted | Built | Breathing now shows a yoga figure: arms up on breath in (4 s), down on breath out (6 s). Not checked on a phone yet |
 | Daily limit and reel cap: locked 12 hours from when it is used up | Built | Quiz unlock still works on the lock screen. Break-count lock stays until 6am. Not checked on a phone yet |
 | Break after 1 hour of scrolling, 1 hour break (defaults, changeable in Focus) | Built | Not checked on a phone yet |
 | Emergency pass: 5 minutes (was 10) | Built | Not checked on a phone yet |
@@ -154,3 +154,5 @@ Builds #148 to #152 passed compilation. Compiling is not the same as working on 
 | Keep all five tabs' extra pages (Learn, Explore, Guide, Birthdays, Playlists) | Decided | Owner: keep them all |
 | Keep-going daily cap = 2 | Decided | Owner's suggestion. Design only; not yet in the app |
 | Palette near-black, lilac-indigo accent, light view | Decided | Owner's suggestion. Design only; the app theme is not changed yet |
+| Typing in Instagram chats no longer locks: a focused text box stops shared reels in a chat from counting as Reels | Built | Not checked on a phone |
+| Watch and vitals: reads whichever of heart rate, HRV and sleep is allowed; shows which are still off | Built | Works with any mix of the three types allowed. Not checked on a phone |

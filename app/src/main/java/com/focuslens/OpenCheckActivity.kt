@@ -6,7 +6,8 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
-import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -134,25 +135,22 @@ class OpenCheckActivity : ComponentActivity() {
 private fun BreathingStep(onDone: () -> Unit, onNotNow: () -> Unit) {
     var inhale by remember { mutableStateOf(true) }
     var rounds by remember { mutableIntStateOf(0) }
+    // 0 = breath fully out, 1 = breath fully in. The figure follows this, so it moves with the words.
+    val breath = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
         repeat(2) {
             inhale = true
-            delay(4_000L)
+            breath.animateTo(1f, tween(durationMillis = 4_000, easing = FastOutSlowInEasing))
             inhale = false
-            delay(6_000L)
+            breath.animateTo(0f, tween(durationMillis = 6_000, easing = FastOutSlowInEasing))
             rounds++
         }
     }
-    val circle by animateDpAsState(
-        targetValue = if (inhale) 220.dp else 110.dp,
-        animationSpec = tween(durationMillis = if (inhale) 4_000 else 6_000),
-        label = "breath"
-    )
     Text("Breathe first", fontSize = 22.sp, fontWeight = FontWeight.Bold)
-    Spacer(Modifier.height(28.dp))
-    Box(Modifier.size(circle).background(Color(0xFFA9A6F7), CircleShape))
-    Spacer(Modifier.height(28.dp))
-    Text(if (inhale) "Inhale" else "Exhale", fontSize = 20.sp)
+    Spacer(Modifier.height(20.dp))
+    BreathFigure(progress = breath.value, color = Color(0xFFA9A6F7))
+    Spacer(Modifier.height(20.dp))
+    Text(if (inhale) "Breathe in: arms up, 4 seconds" else "Breathe out: arms down, 6 seconds", fontSize = 18.sp)
     Spacer(Modifier.height(28.dp))
     if (rounds >= 2) {
         Button(onClick = onDone, modifier = Modifier.fillMaxWidth()) { Text("Continue") }

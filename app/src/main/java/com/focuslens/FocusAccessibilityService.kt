@@ -208,7 +208,7 @@ class FocusAccessibilityService : AccessibilityService() {
                 ReelPlaceholder.showCounter(this, "Reels: $used watched · ${Clock.minutesHuman(mins)} · no limit")
             }
             // The Skip reel button, when it is turned on in Focus: moves to the next reel, like a swipe.
-            if (prefs.skipReelEnabled()) SkipReelOverlay.show(this) { skipReel() } else SkipReelOverlay.hide(this)
+            if (prefs.skipReelEnabled() && !SectionDetector.lastTyping) SkipReelOverlay.show(this) { skipReel() } else SkipReelOverlay.hide(this)
         } else {
             // Reels inside the feed: show the same counter and Skip reel button while you scroll.
             val inFeedReel = pkg == SectionDetector.INSTAGRAM && SectionDetector.lastEmbeddedReelRects.isNotEmpty()
@@ -216,7 +216,7 @@ class FocusAccessibilityService : AccessibilityService() {
                 val used = prefs.reelsToday()
                 val mins = prefs.reelWatchMsToday() / 60_000L
                 ReelPlaceholder.showCounter(this, "Reels: $used watched today · ${Clock.minutesHuman(mins)}")
-                if (prefs.skipReelEnabled()) SkipReelOverlay.show(this) { skipReel() } else SkipReelOverlay.hide(this)
+                if (prefs.skipReelEnabled() && !SectionDetector.lastTyping) SkipReelOverlay.show(this) { skipReel() } else SkipReelOverlay.hide(this)
             } else {
                 SkipReelOverlay.hide(this)
                 ReelPlaceholder.clearCounter(this)

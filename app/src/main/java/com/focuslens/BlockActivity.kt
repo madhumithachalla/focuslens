@@ -477,6 +477,8 @@ fun BreatheStep(seconds: Int, onDone: () -> Unit) {
     var left by remember { mutableIntStateOf(seconds) }
     var phaseIndex by remember { mutableIntStateOf(0) }
     var phaseLeft by remember { mutableIntStateOf(phases[0].seconds) }
+    // 0 = breath fully out (arms down), 1 = breath fully in (arms up). It moves with each phase.
+    val breath = remember { androidx.compose.animation.core.Animatable(0f) }
     LaunchedEffect(Unit) {
         while (left > 0) {
             delay(1000L)
@@ -488,12 +490,18 @@ fun BreatheStep(seconds: Int, onDone: () -> Unit) {
             }
         }
     }
+    // Breathe in: arms rise over 4 s. Hold: arms stay up for 4 s. Breathe out: arms fall over 6 s.
+    LaunchedEffect(phaseIndex) {
+        val target = if (phases[phaseIndex] == BreathPhase.OUT) 0f else 1f
+        breath.animateTo(
+            target,
+            androidx.compose.animation.core.tween(
+                durationMillis = phases[phaseIndex].seconds * 1000,
+                easing = FastOutSlowInEasing
+            )
+        )
+    }
     val phase = phases[phaseIndex]
-    val size by androidx.compose.animation.core.animateFloatAsState(
-        targetValue = phase.size,
-        animationSpec = androidx.compose.animation.core.tween(durationMillis = phase.seconds * 1000),
-        label = "breathSize"
-    )
     val color by androidx.compose.animation.animateColorAsState(
         targetValue = phase.color,
         animationSpec = androidx.compose.animation.core.tween(durationMillis = 500),
@@ -503,12 +511,7 @@ fun BreatheStep(seconds: Int, onDone: () -> Unit) {
         Text(phase.label, fontSize = 24.sp, fontWeight = FontWeight.Bold, color = color)
         Text("$phaseLeft s", fontSize = 16.sp, color = color)
         Spacer(Modifier.height(12.dp))
-        Box(
-            modifier = Modifier
-                .size(180.dp)
-                .scale(size)
-                .background(color, CircleShape)
-        )
+        BreathFigure(progress = breath.value, color = color)
         Spacer(Modifier.height(20.dp))
         Text(
             "How to do it: 1. Breathe in slowly through your nose for 4 seconds. " +

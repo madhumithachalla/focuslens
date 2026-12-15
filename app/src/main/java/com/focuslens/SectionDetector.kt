@@ -64,6 +64,8 @@ object SectionDetector {
     @Volatile var lastScanCapped = false
     /** Screen rectangles of reels embedded in the feed (Instagram). Covered, not blocked. */
     @Volatile var lastEmbeddedReelRects: List<Rect> = emptyList()
+    /** True when the last Instagram scan found a focused text box, so the person is typing. */
+    @Volatile var lastTyping = false
 
     fun detect(pkg: String, root: AccessibilityNodeInfo, prefs: FocusPrefs): String {
         val ids = HashSet<String>()
@@ -85,6 +87,9 @@ object SectionDetector {
         var hasReelIcon = false
         val reelIconLabels = setOf("reel", "reels")
         val embedded = ArrayList<Rect>()
+        // A focused text box on Instagram means the person is typing (a message, a comment or a
+        // search). Shared reels and posts inside a chat are not a feed to cover or block then.
+        var typing = false
 
         // Instagram's bottom navigation bar always has a Reels button labelled "Reels", on every
         // screen. Only icon badges above that bar count, so the home feed is not read as Reels.
@@ -115,6 +120,9 @@ object SectionDetector {
                         d == it || d.startsWith("$it,") || d.startsWith("$it ") || d.startsWith("$it:")
                     }?.let { words.add(it) }
                 }
+            }
+            if (pkg == INSTAGRAM && node.isFocused && node.className?.toString()?.contains("EditText") == true) {
+                typing = true
             }
             if (pkg == INSTAGRAM) {
                 val bannerText = node.text?.toString()?.trim()?.lowercase() ?: ""
@@ -155,8 +163,9 @@ object SectionDetector {
         // Only very large rectangles are ignored: a reel is a single post-sized block, never the whole feed.
         // Only a rectangle the full height of the screen is ignored. A feed reel is usually nearly
         // full-screen, so the old 70% cut-off dropped exactly the reels that needed covering.
-        lastEmbeddedReelRects = if (pkg == INSTAGRAM) embedded.filter { it.height() < rootRect.height() * 0.98f } else emptyList()
-        val result = when (pkg) {
+        lastEmbeddedReelRects = if (pkg == INSTAGRAM && !typing) embedded.filter { it.height() < rootRect.height() * 0.98f } else emptyList()
+        lastTyping = pkg == INSTAGRAM && typing
+        val rawResult = when (pkg) {
             INSTAGRAM -> instagram(ids, selectedIds, words)
             YOUTUBE -> youtube(ids, words)
             TIKTOK -> tiktok(words)
@@ -169,6 +178,11 @@ object SectionDetector {
             LINKEDIN -> linkedin(words, shortTexts)
             else -> "Other"
         }
+        // While typing in Instagram, a "Reels" read from a shared reel in a chat is not the Reels tab.
+        // Only the selected Reels tab counts then, so the chat is not locked while you type.
+        val result = if (pkg == INSTAGRAM && typing && rawResult == "Reels" &&
+            selectedIds.none { it.contains("clips_tab") }
+        ) "Messages" else rawResult
 
         // Keep a small sample of element names for tuning the rules later.
         selectedIds.forEach { prefs.addDebugId(pkg, "selected:$it") }

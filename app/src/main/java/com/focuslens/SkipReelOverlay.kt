@@ -29,14 +29,16 @@ object SkipReelOverlay {
         val light = isLightNow(context)
         val fg = if (light) 0xFF2E2A25.toInt() else 0xFFF2F2F2.toInt()
         val bg = if (light) 0xF2F6F0E6.toInt() else 0xF21A1C22.toInt()
+        // Skip is the one that matters, so it gets the app's purple and bold text, easy to spot on any background.
         val skip = Button(context).apply {
             text = "Skip reel"
-            textSize = 11f
+            textSize = 13f
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
             minHeight = 0
             minimumHeight = 0
-            setPadding(18, 4, 18, 4)
-            setTextColor(fg)
-            setBackgroundColor(bg)
+            setPadding(26, 8, 26, 8)
+            setTextColor(0xFF0E0F13.toInt())
+            setBackgroundColor(0xFFA9A6F7.toInt())
             setOnClickListener { onSkip() }
         }
         val ignore = Button(context).apply {
@@ -63,7 +65,8 @@ object SkipReelOverlay {
         ).apply {
             gravity = Gravity.BOTTOM or Gravity.END
             x = 24
-            y = 180
+            // Above Instagram's bottom bar and the reel's action buttons, clear of the keyboard.
+            y = 260
         }
         try {
             wm.addView(row, params)
